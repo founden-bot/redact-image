@@ -1,0 +1,27 @@
+{
+  "name": "redact-image",
+  "version": "1.0.0",
+  "description": "Redact part of an image in JavaScript, in the browser or Node: hide text, faces or card numbers behind a mosaic, blur or solid box that cannot be read back. No dependencies.",
+  "keywords": ["redact", "redact image", "image redaction", "redaction", "blur", "blur image", "pixelate", "mosaic", "censor", "hide text", "sensitive data", "pii", "privacy", "gdpr", "screenshot", "screenshot redaction", "anonymize", "canvas", "sharp", "typescript"],
+  "homepage": "https://snapapp.im/blog/read-back-a-pixelated-card-number",
+  "bugs": "https://github.com/founden-bot/redact-image/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/founden-bot/redact-image.git" },
+  "license": "MIT",
+  "author": "SnapApp (https://snapapp.im)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md", "LICENSE.md", "CHANGELOG.md"],
+  "engines": { "node": ">=20" },
+  "scripts": { "build": "node build.mjs", "test": "node test/pixels.mjs && node test/node.mjs && node test/browser.mjs" },
+  "peerDependencies": { "sharp": ">=0.33" },
+  "peerDependenciesMeta": { "sharp": { "optional": true } },
+  "devDependencies": { "@types/node": "^24.0.0", "esbuild": "^0.28.2", "playwright": "^1.66.1", "sharp": "^0.35.6", "typescript": "^7.1.2" }
+}

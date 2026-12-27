@@ -1,0 +1,21 @@
+// The Node side, with real files: node test/node.mjs
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import sharp from "sharp";
+import { redactImage } from "../dist/node.js";
+
+const dir = mkdtempSync(join(tmpdir(), "redact-")), svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200"><rect width="600" height="200" fill="#fff"/><text x="40" y="110" font-size="40" font-family="Arial">4111 1111 1111 1111</text></svg>');
+const area = { x: 30, y: 60, width: 500, height: 80 }, pixel = async (file, x, y) => { const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return [...data.slice((y * info.width + x) * 4, (y * info.width + x) * 4 + 3)]; };
+const test = async (name, work) => { await work(); console.log("  ok  ", name); };
+
+const png = await sharp(svg).png().toBuffer();
+await test("a PNG stays a PNG of the same size, and the text is gone", async () => { const made = await redactImage(png, area, { style: "solid" }), info = await sharp(made).metadata(); assert.deepEqual([info.format, info.width, info.height], ["png", 600, 200]); const { data } = await sharp(made).extract({ left: 30, top: 60, width: 500, height: 80 }).removeAlpha().raw().toBuffer({ resolveWithObject: true }); assert.ok(data.every((v) => v === 0)); });
+await test("a path, a file URL, a Uint8Array and an ArrayBuffer", async () => { const path = join(dir, "a.png"); writeFileSync(path, png); for (const source of [path, pathToFileURL(path), new Uint8Array(png), png.buffer.slice(png.byteOffset, png.byteOffset + png.length)]) assert.deepEqual(await pixel(await redactImage(source, area, { style: "solid", color: "#0000ff" }), 100, 100), [0, 0, 255]); assert.ok(readFileSync(path).equals(png), "the original changed"); });
+await test("a JPEG loses its place and camera", async () => { const photo = await sharp(svg).withExif({ IFD0: { Make: "CAMERA-NAME" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "52/1 22/1 0/1" } }).jpeg().toBuffer(); assert.ok(photo.includes("CAMERA-NAME")); const made = await redactImage(photo, area), info = await sharp(made).metadata(); assert.equal(info.format, "jpeg"); assert.equal(info.exif, undefined); assert.ok(!made.includes("CAMERA-NAME")); });
+await test("a photo stored on its side: areas count as people see it", async () => { const side = await sharp(svg).rotate(-90).withMetadata({ orientation: 6 }).jpeg({ quality: 100 }).toBuffer(); const raw = await sharp(side).metadata(); assert.deepEqual([raw.width, raw.height], [200, 600]); const made = await redactImage(side, { x: 0, y: 0, width: 50, height: 50 }, { style: "solid", format: "png" }), info = await sharp(made).metadata(); assert.deepEqual([info.width, info.height], [600, 200]); assert.deepEqual(await pixel(made, 20, 20), [0, 0, 0]); assert.ok((await pixel(made, 580, 20))[0] > 240); assert.ok((await pixel(made, 20, 180))[0] > 240); });
+await test("WebP and AVIF stay what they are, and a chosen format wins", async () => { for (const format of ["webp", "avif"]) { const info = await sharp(await redactImage(await sharp(svg)[format]().toBuffer(), area)).metadata(); assert.equal(info.format === "heif" ? "avif" : info.format, format); } assert.equal((await sharp(await redactImage(png, area, { format: "jpeg" })).metadata()).format, "jpeg"); });
+await test("gray, 16 bits and transparent pictures", async () => { for (const one of [await sharp(svg).grayscale().png().toBuffer(), await sharp(svg).toColourspace("rgb16").png().toBuffer(), await sharp({ create: { width: 600, height: 200, channels: 4, background: "#00000000" } }).png().toBuffer()]) assert.deepEqual(await pixel(await redactImage(one, area, { style: "solid", color: "#ff0000" }), 100, 100), [255, 0, 0]); });
+await test("an animation is refused, not half covered", async () => { const frames = await sharp(Buffer.concat([Buffer.alloc(40 * 40 * 3, 200), Buffer.alloc(40 * 40 * 3, 20)]), { raw: { width: 40, height: 80, channels: 3, pageHeight: 40 } }).gif({ delay: [100, 100] }).toBuffer(); await assert.rejects(redactImage(frames, { x: 0, y: 0, width: 5, height: 5 }), /2 pictures/); });

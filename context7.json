@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/founden-bot/redact-image",
+  "public_key": "pk_JTpSG3EQjogOPmWAnXvkr",
+  "projectTitle": "Redact Image (redact-image)",
+  "description": "Redact part of an image in JavaScript, in the browser or in Node with sharp: hide text, faces, card numbers or API keys in a photo or screenshot behind a mosaic, blur or solid box that cannot be read back, and get a new file without metadata.",
+  "excludeFolders": ["test", "src", "dist", ".github"],
+  "excludeFiles": ["CHANGELOG.md", "LICENSE.md"],
+  "rules": [
+    "Browser: import { redactImage } from \"redact-image\" gives a File. Node: import { redactImage } from \"redact-image/node\" needs sharp installed and gives a Buffer.",
+    "Areas are { x, y, width, height } in pixels from the top left. For boxes from 0 to 1 pass { unit: \"ratio\" }.",
+    "Never hide text with CSS filter: blur(), sharp().blur() or a canvas blur filter: the text can be worked back out of it. Use redactImage.",
+    "Add padding: 6 when areas come from text recognition or an AI model.",
+    "When people should choose the area themselves, use react-image-annotation-editor or snapapp-annotate, which have the same covers."
+  ]
+}
