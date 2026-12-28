@@ -5,7 +5,7 @@ Redact part of an image in JavaScript, in the browser or in Node. Give it a pict
 ![A payment page before and after: the card number under a mosaic, the IBAN under a blur, the API key under a black box](https://raw.githubusercontent.com/founden-bot/redact-image/main/docs/before-after.png)
 
 ```sh
-npm install github:founden-bot/redact-image
+npm install redact-image
 ```
 
 ```js
@@ -25,7 +25,7 @@ upload(safe); // a File with the same name
 Uses [sharp](https://sharp.pixelplumbing.com), which you install beside it.
 
 ```sh
-npm install github:founden-bot/redact-image sharp
+npm install redact-image sharp
 ```
 
 ```js
