@@ -85,3 +85,9 @@ How long the hidden text is, and two colors: the background's, and the one that 
 It hides the areas you name and does not look for private details itself. Look at the picture before you send it.
 
 MIT, by [SnapApp](https://snapapp.im?utm_source=redact-image).
+## Partner & Creator Program (30% Commission, 60-Day Cookie)
+
+Recommend SnapApp in a blog post, YouTube walkthrough, newsletter, or team guide and earn **30% on every website purchase** (60-day cookie, instant self-serve link, $25 minimum payout) across SnapApp Pro, Mac Team Packs (up to $89.70 per 25-Mac pack), Store Pictures, and SnapApp Annotate SDK (up to $447 per Enterprise license).
+
+- Join in 30 seconds: https://snapapp.im/creators
+- Jan 1 to Jan 15, 2027 New Year Offer: **35% off SnapApp Pro Lifetime ($12.99, code `SNAPAPP2027`)** at https://snapapp.im/pricing and **35% off Mac Team Packs (code `SNAPAPP2027TEAM`)** at https://snapapp.im/teams
